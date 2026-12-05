@@ -1,0 +1,4 @@
+import {NextResponse} from "next/server";import {connectDB} from "@/lib/db";import {Candidate} from "@/lib/candidate";
+export const runtime="nodejs";
+export async function GET(){try{await connectDB();const items=await Candidate.find().sort({createdAt:-1}).limit(200).lean();return NextResponse.json(items)}catch(e){console.error(e);return NextResponse.json({error:"Database unavailable"},{status:503})}}
+export async function POST(req:Request){try{const data=await req.json();if(!data.name?.trim()||!/^\S+@\S+\.\S+$/.test(data.email||"")||!data.role?.trim())return NextResponse.json({error:"Valid name, email and role required"},{status:400});await connectDB();const item=await Candidate.create({name:data.name,email:data.email,role:data.role,status:"Applied"});return NextResponse.json(item,{status:201})}catch(e){console.error(e);return NextResponse.json({error:"Unable to create candidate"},{status:500})}}
